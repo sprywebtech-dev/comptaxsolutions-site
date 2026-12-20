@@ -19,7 +19,7 @@
     "SUBJECT": "New Lead - Comprehensive Tax & Financial Solutions",
     // Cloudflare Turnstile: leave empty until go-live (turns it off). At go-live set "comptaxsolutions.com,www.comptaxsolutions.com"
     // (the widget's hostnames) together with TURNSTILE_SITEKEY in src/data/site.ts and the TURNSTILE_SECRET secret.
-    "TURNSTILE_HOSTNAMES": ""
+    "TURNSTILE_HOSTNAMES": "comptaxsolutions.com,www.comptaxsolutions.com"
   },
   // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, TURNSTILE_SECRET
   "d1_databases": [
