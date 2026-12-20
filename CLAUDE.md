@@ -1,6 +1,6 @@
 # comptaxsolutions (Comprehensive Tax & Financial Solutions, comptaxsolutions.com)
 
-Agency: Sprywebtech (accounts in `../CLAUDE.md`). Repo (planned): `sprywebtech-dev/comptaxsolutions-site`.
+Agency: Sprywebtech (accounts in `../CLAUDE.md`). Repo: `sprywebtech-dev/comptaxsolutions-site`.
 Worker name: `comptaxsolutions`. D1: `comptaxsolutions-leads`. GA4 `G-VLGFBQNQFL` via Zaraz.
 
 - Converted from WordPress/Breakdance with the wp-to-astro skill. The export is in `exports/` (git-ignored); it holds
