@@ -1,0 +1,191 @@
+---
+/** Blog posts at /<slug>/ (same URLs as the WordPress posts). Content: src/content/blog/. */
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import SvgIcon from '../components/ui/SvgIcon.astro';
+import { adjacentPosts, getPosts, postPath, type Post } from '../lib/posts';
+import { articleSchema, breadcrumbSchema } from '../lib/schema';
+import { SITE_URL } from '../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const path = postPath(post);
+const url = `${SITE_URL}${path}`;
+const { prev, next } = await adjacentPosts(post);
+const category = d.categories[0];
+const ogImage = await getImage({ src: d.image, width: 1200, format: 'jpg' });
+
+const day = d.date.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/New_York' });
+const month = d.date.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/New_York' });
+
+const share = [
+  { name: 'Facebook', icon: 'share-facebook', bg: '#4267b2', href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
+  { name: 'X', icon: 'share-x', bg: '#000', href: `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encodeURIComponent(d.title)}` },
+  { name: 'LinkedIn', icon: 'share-linkedin', bg: '#0077b5', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
+  { name: 'Reddit', icon: 'share-reddit', bg: '#ff4500', href: `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(d.title)}` },
+  { name: 'Digg', icon: 'share-digg', bg: '#005be2', href: `https://digg.com/submit?url=${encodeURIComponent(url)}` },
+];
+
+const schema = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    ...(category ? [{ name: category.name, path: '/blog/' }] : []),
+    { name: d.title, path },
+  ]),
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    path,
+    image: ogImage.src,
+    datePublished: d.date,
+    dateModified: d.updated,
+    section: d.categories.map((c) => c.name),
+  }),
+];
+---
+<BaseLayout
+  title={d.metaTitle ?? `${d.title} – Comprehensive Tax & Financial Solutions`}
+  description={d.description}
+  ogType="article"
+  ogImage={ogImage.src}
+  ogImageAlt={d.imageAlt}
+  publishedTime={d.date.toISOString()}
+  modifiedTime={(d.updated ?? d.date).toISOString()}
+  schema={schema}
+>
+  <PageHeader
+    title={d.title}
+    trail={[...(category ? [{ name: category.name, href: '/blog/' }] : []), { name: d.title }]}
+  />
+
+  <div class="post__image-wrap container">
+    <Image class="post__image" src={d.image} alt={d.imageAlt} widths={[760, 1140, 1800]} sizes="(max-width: 1200px) 100vw, 1140px" loading="eager" fetchpriority="high" />
+  </div>
+
+  <article class="post container">
+    <div class="post__meta">
+      <div class="post__date" aria-hidden="true">
+        <span class="post__day">{day}</span>
+        <span class="post__month">{month}</span>
+      </div>
+      <p class="post__byline">
+        <time datetime={d.date.toISOString()} class="sr-only">{d.date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'America/New_York' })}</time>
+        <span>Comptax Staff</span>
+      </p>
+      <div class="post__share">
+        <p class="post__share-label">Share Post</p>
+        <ul class="post__share-list">
+          {share.map((s) => (
+            <li>
+              <a class="post__share-btn" href={s.href} style={`background:${s.bg}`} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${s.name}`}>
+                <SvgIcon name={s.icon} size={20} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="post__title">{d.title}</h2>
+    {category && <p class="post__category">Category: <a href="/blog/">{category.name}</a></p>}
+
+    <div class="post__content">
+      <Content />
+    </div>
+  </article>
+
+  {(prev || next) && (
+    <nav class="post-nav container" aria-label="More posts">
+      {prev && (
+        <a class="post-nav__link" href={postPath(prev)}>
+          <SvgIcon name="arrow-circle-left" size={24} />
+          <span class="post-nav__text">
+            <span class="post-nav__label">Previous Post</span>
+            <span class="post-nav__title">{prev.data.title}</span>
+          </span>
+        </a>
+      )}
+      {next && (
+        <a class="post-nav__link post-nav__link--next" href={postPath(next)}>
+          <span class="post-nav__text">
+            <span class="post-nav__label">Next Post</span>
+            <span class="post-nav__title">{next.data.title}</span>
+          </span>
+          <SvgIcon name="arrow-circle-left" size={24} class="post-nav__icon--next" />
+        </a>
+      )}
+    </nav>
+  )}
+</BaseLayout>
+
+<style>
+  .post__image-wrap { padding-top: 80px; }
+  .post__image { width: 100%; height: auto; }
+
+  .post { position: relative; margin-top: -41px; padding-inline: calc(var(--pad-x) + 20px); padding-bottom: 46px; }
+  .post__meta { display: flex; align-items: center; gap: 0; }
+  .post__date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: none;
+    margin-right: 20px;
+    padding: 18px;
+    border: 1px solid #000;
+    background: var(--white);
+    color: var(--text);
+  }
+  .post__day { font-size: 43px; font-weight: 900; line-height: 1; }
+  .post__month { font-size: 19.2px; line-height: 1.4; }
+  .post__byline { flex-grow: 1; margin-top: 51px; font-size: 16px; line-height: 1.4; color: #808080; }
+  /* The meta row is pulled 41px up over the image; the margin keeps the share block 20px below it. */
+  .post__share { align-self: flex-end; margin-top: 61px; }
+  .post__share-label { margin-bottom: 5px; line-height: 1.4; }
+  .post__share-list { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .post__share-btn { display: grid; place-items: center; width: 30px; height: 30px; color: var(--white); }
+  .post__share-btn:hover { opacity: 0.85; }
+
+  .post__title { margin: 40px 0 5px; font-size: 32px; line-height: 1.2; }
+  .post__category { margin-bottom: 40px; line-height: 1.4; color: #000; }
+  .post__category a { color: var(--link); text-decoration: none; }
+
+  /* Article body (Markdown/MDX) */
+  .post__content { line-height: 1.4; }
+  .post__content::after { content: ''; display: table; clear: both; }
+  .post__content :global(h2) { margin: 0 0 32px; }
+  .post__content :global(h3) { margin: 24px 0 16px; }
+  .post__content :global(p) { margin: 16px 0; }
+  .post__content :global(ul),
+  .post__content :global(ol) { margin: 16px 0; padding-left: 40px; }
+  .post__content :global(li) { margin-bottom: 4px; }
+  .post__content :global(a) { color: var(--link); }
+  .post__content :global(img) { max-width: 100%; height: auto; }
+  .post__content :global(p > img) { margin: 0 0 16px; }
+
+  .post-nav { display: flex; justify-content: space-between; gap: 20px; max-width: 920px; padding-top: 17px; padding-bottom: var(--section-y); }
+  .post-nav__link { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
+  .post-nav__link--next { margin-left: auto; text-align: right; }
+  .post-nav__link :global(.post-nav__icon--next svg) { transform: scaleX(-1); }
+  .post-nav__text { display: flex; flex-direction: column; }
+  .post-nav__label { font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
+  .post-nav__title { font-size: 20px; font-weight: 500; line-height: 1.2; color: var(--ink); }
+  .post-nav__link:hover .post-nav__title { color: var(--gold); }
+
+  @media (max-width: 767px) {
+    .post { margin-top: 0; padding-inline: var(--pad-x); }
+    .post__meta { flex-wrap: wrap; gap: 15px; }
+    .post__byline { margin-top: 0; }
+    .post__share { flex-basis: 100%; margin-top: 0; }
+    .post__title { font-size: 26px; }
+    .post-nav { flex-direction: column; }
+  }
+</style>

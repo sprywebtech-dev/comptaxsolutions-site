@@ -1,0 +1,45 @@
+---
+/** Post card (home "Latest Articles" and the blog index): image, title, excerpt and "Continue Reading". */
+import { Image } from 'astro:assets';
+import { excerpt, postPath, type Post } from '../../lib/posts';
+
+interface Props { post: Post; headingLevel?: 'h2' | 'h3' }
+const { post, headingLevel: H = 'h3' } = Astro.props;
+const href = postPath(post);
+---
+<article class="post-card">
+  <a class="post-card__image" href={href} tabindex="-1" aria-hidden="true">
+    <Image src={post.data.image} alt={post.data.imageAlt} widths={[400, 720]} sizes="(max-width: 1023px) 100vw, 380px" />
+  </a>
+  <a class="post-card__title-link" href={href}><H class="post-card__title">{post.data.title}</H></a>
+  <p class="post-card__excerpt">{excerpt(post)}</p>
+  <a class="btn btn--dark post-card__more" href={href}>Continue Reading<span class="sr-only">: {post.data.title}</span></a>
+</article>
+
+<style>
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    height: 100%;
+    padding: 20px;
+    background: var(--white);
+    box-shadow: 0 0 12px 6px rgba(0, 0, 0, 0.145);
+  }
+  .post-card__image { display: block; width: 100%; }
+  .post-card__image :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .post-card__title-link { flex-grow: 1; color: inherit; text-decoration: none; }
+  .post-card__title { font-size: 20px; }
+  .post-card__title-link:hover .post-card__title { color: var(--gold); }
+  .post-card__excerpt { flex-grow: 1; font-size: 14px; line-height: 1.4; }
+  /* Arrow after the label, as on the original. */
+  .post-card__more::after {
+    content: '';
+    width: 0.9em;
+    height: 0.9em;
+    margin: 0 4px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+/** Site footer: contact details and hours, the Solutions menu, the "Reach Out" form, a map and the copyright line. */
+import { Image } from 'astro:assets';
+import Form from '../ui/Form.astro';
+import SvgIcon from '../ui/SvgIcon.astro';
+import logoText from '../../assets/images/brand/logo-text-light.webp';
+import { business, footerSolutions } from '../../data/site';
+import { footerForm } from '../../data/forms';
+
+const a = business.address;
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__columns">
+      <div class="site-footer__col">
+        <h3 class="site-footer__title">Contact Us</h3>
+        <a class="site-footer__logo" href="/" aria-label={`${business.name} home`}>
+          <Image src={logoText} alt="Comprehensive Tax Solutions Logo" width={240} />
+        </a>
+        <ul class="site-footer__contact">
+          <li><SvgIcon name="map-pin" size={20} /><span>{a.streetShort}, {a.city}, {a.region}, {a.postalCode} USA</span></li>
+          <li><SvgIcon name="phone" size={20} /><a href={business.telHref}>{business.phoneDisplay} Main</a></li>
+          <li><SvgIcon name="envelope" size={20} /><a href={`mailto:${business.email}`}>{business.email}</a></li>
+          <li><SvgIcon name="fax" size={20} /><span>{business.fax} Fax</span></li>
+        </ul>
+        <p class="site-footer__hours">
+          <b>Hours:</b><br />
+          {business.hours.map((h, i) => (
+            <>{h.label}- ({h.value}){i < business.hours.length - 1 && <br />}</>
+          ))}
+        </p>
+      </div>
+
+      <div class="site-footer__col">
+        <h3 class="site-footer__title">Solutions</h3>
+        <nav aria-label="Solutions">
+          <ul class="site-footer__menu">
+            {footerSolutions.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+
+      <div class="site-footer__col">
+        <h3 class="site-footer__title">Reach Out</h3>
+        <Form id="footer-form" {...footerForm} submitLabel="Submit" submitClass="btn--solid-gold" compact />
+      </div>
+    </div>
+
+    <iframe
+      class="site-footer__map"
+      src={business.mapEmbedUrl}
+      title={`Map of ${a.streetShort}, ${a.city}, ${a.region}`}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+
+    <div class="site-footer__bottom">
+      <p>© <span data-current-year>{new Date().getFullYear()}</span> comptaxsolutions.com. All rights reserved.</p>
+      <p>website by <a href="https://sprywebtech.com">sprywebtech.com</a></p>
+    </div>
+  </div>
+  <script is:inline>
+    // The year is set at build time; this keeps it current between rebuilds.
+    document.querySelectorAll('[data-current-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+  </script>
+</footer>
+
+<style>
+  .site-footer { padding: 150px 0 5px; background: var(--ink); }
+  .site-footer__columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-bottom: 60px;
+  }
+  .site-footer__col { display: flex; flex-direction: column; align-items: flex-start; }
+  .site-footer__title { margin-bottom: 20px; font-size: var(--fs-h3); color: var(--gold); }
+  .site-footer__logo { display: block; margin-bottom: 10px; }
+  .site-footer__logo :global(img) { width: 240px; }
+
+  .site-footer__contact { display: flex; flex-direction: column; gap: 16px; margin: 0 0 15px; padding: 0; list-style: none; }
+  .site-footer__contact li { display: flex; align-items: center; gap: 8px; color: #c3c3c3; }
+  .site-footer__contact span:not(.svg-icon),
+  .site-footer__contact a { font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--white); text-decoration: none; }
+  .site-footer__contact a:hover { text-decoration: underline; }
+  .site-footer__hours { line-height: 1.4; color: var(--white); }
+
+  .site-footer__menu { width: 100%; margin: 0; padding: 0; list-style: none; }
+  .site-footer__menu a {
+    display: block;
+    padding: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .site-footer__menu a:hover { color: var(--gold); }
+
+  .site-footer__col :global(.form) { width: 100%; }
+
+  .site-footer__map { width: 100%; height: 225px; margin-bottom: 20px; border: 0; }
+
+  .site-footer__bottom { display: flex; justify-content: space-between; gap: 20px; line-height: 1.4; color: var(--muted); }
+  .site-footer__bottom a { color: #d1d1d1; }
+
+  @media (max-width: 767px) {
+    .site-footer { padding: 40px 0 33px; }
+    .site-footer__columns { grid-template-columns: 1fr; }
+    .site-footer__bottom { flex-direction: column; }
+  }
+</style>

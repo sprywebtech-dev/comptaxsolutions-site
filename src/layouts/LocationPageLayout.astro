@@ -1,0 +1,112 @@
+---
+/**
+ * City page (/tax-preparation-<city>-va/): local intro and nearby areas, the five services, a client
+ * testimonial, a local FAQ and a call to action. Content: src/data/locations.ts.
+ */
+import { getImage } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import ServiceSection from '../components/sections/ServiceSection.astro';
+import ServiceCards from '../components/sections/ServiceCards.astro';
+import Faq from '../components/sections/Faq.astro';
+import ShapeDivider from '../components/ui/ShapeDivider.astro';
+import { getLocation, locations } from '../data/locations';
+import { testimonials } from '../data/testimonials';
+import { business } from '../data/site';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+import norfolk from '../assets/images/backgrounds/norfolk-colorized.webp';
+
+interface Props { slug: string }
+const loc = getLocation(Astro.props.slug);
+const index = locations.indexOf(loc);
+const path = `/${loc.slug}/`;
+const title = `Tax & Financial Services in ${loc.name}, VA`;
+const description = `Tax preparation, financial planning, lending and credit repair for ${loc.name}, VA from Comprehensive Tax & Financial Solutions in nearby Carrollton.`;
+
+// A different photo and testimonial per city, from the site's own images and reviews.
+const photos = ['for-small-businesses.webp', 'business-advisory-service.webp', 'lending-solutions.webp', 'retirement-planning.webp', 'estate-planning.webp', 'prepare-major-purchase.webp', 'credit-repair-2.webp', 'tax-prep-3.webp', 'help-navigate-options.webp'];
+const testimonial = testimonials[index % testimonials.length];
+const bg = await getImage({ src: norfolk, width: 1920, format: 'webp' });
+
+const schema = [
+  breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Service Areas', path: '/service-areas/' }, { name: loc.name, path }]),
+  serviceSchema({ name: title, serviceType: 'Tax preparation and financial services', description, path, city: loc }),
+  faqSchema(loc.faqs, path),
+];
+---
+<BaseLayout title={`Tax Preparation in ${loc.name}, VA | Comptax Solutions`} description={description} schema={schema}>
+  <PageHeader title={title} trail={[{ name: 'Service Areas', href: '/service-areas/' }, { name: loc.name }]} />
+
+  <ServiceSection
+    first
+    section={{
+      heading: `Your Local Tax & Financial Team for ${loc.name}`,
+      intro: `<p>${loc.intro[0]}</p><p>${loc.intro[1]}</p><p><strong>${loc.drive}</strong></p>`,
+      tone: 'gold',
+      imageFirst: true,
+      image: photos[index % photos.length],
+      alt: `Tax and financial services for ${loc.name}, Virginia`,
+      subheading: `Serving ${loc.name} and Nearby`,
+      icon: 'check',
+      items: loc.areas.map((text) => ({ text })),
+    }}
+  />
+
+  <section class="loc-services" style={`--loc-bg: url("${bg.src}")`}>
+    <ShapeDivider shape="divider-1" position="top" height={60} flipX flipY />
+    <div class="container loc-services__inner">
+      <h2 class="loc-services__title">Services for {loc.name} Clients</h2>
+      <p class="loc-services__text">{loc.focus}</p>
+      <ServiceCards />
+    </div>
+    <ShapeDivider shape="divider-1" height={70} />
+  </section>
+
+  <section class="loc-quote">
+    <div class="container">
+      <figure class="loc-quote__figure">
+        <blockquote><p>"{testimonial.quote}"</p></blockquote>
+        <figcaption>~ {testimonial.name}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <Faq faqs={loc.faqs} title={`${loc.name} FAQs`} cream />
+
+  <section class="loc-cta">
+    <div class="container loc-cta__inner">
+      <h2 class="loc-cta__title">Ready to Talk? Schedule Your Free Consultation</h2>
+      <p class="loc-cta__text">Call <a href={business.telHref}>{business.phone}</a> or send us a message. We are at {business.address.street}, {business.address.city}, {business.address.region} {business.address.postalCode}.</p>
+      <a class="btn btn--gold btn--calendar" href="/contact-us/">Schedule Your Free Consultation Today</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .loc-services {
+    position: relative;
+    background: var(--gold) var(--loc-bg) center / cover no-repeat;
+    isolation: isolate;
+  }
+  .loc-services::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--gold); opacity: 0.9; }
+  .loc-services__inner { display: flex; flex-direction: column; align-items: center; max-width: none; padding-top: 125px; padding-bottom: 150px; text-align: center; }
+  .loc-services__title { margin-bottom: 30px; }
+  .loc-services__text { width: 860px; max-width: 100%; margin-bottom: 40px; line-height: 1.4; color: var(--ink); }
+
+  .loc-quote { padding: 100px 0; }
+  .loc-quote__figure { max-width: 900px; margin: 0 auto; text-align: center; }
+  .loc-quote blockquote { margin: 0 0 15px; font-size: 22px; font-style: italic; line-height: 1.5; color: var(--text); }
+  .loc-quote figcaption { font-weight: 600; color: var(--ink); }
+
+  .loc-cta { padding: 100px 0; background: var(--ink); }
+  .loc-cta__inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .loc-cta__title { margin-bottom: 20px; color: var(--gold); }
+  .loc-cta__text { max-width: 700px; margin-bottom: 30px; line-height: 1.4; color: var(--text-light); }
+  .loc-cta__text a { color: var(--white); }
+
+  @media (max-width: 767px) {
+    .loc-services__inner { padding-top: 60px; padding-bottom: 80px; }
+    .loc-quote, .loc-cta { padding: 60px 0; }
+    .loc-quote blockquote { font-size: 18px; }
+  }
+</style>

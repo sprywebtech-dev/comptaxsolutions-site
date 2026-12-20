@@ -1,0 +1,120 @@
+---
+/**
+ * Testimonial slider: one quote at a time, arrows and dots, autoplay every 8s (paused on hover/focus,
+ * off with reduced motion), wraps around. Scroll-snap track, so it also swipes on touch screens.
+ */
+import SvgIcon from '../ui/SvgIcon.astro';
+import { testimonials } from '../../data/testimonials';
+---
+<div class="slider" data-slider aria-roledescription="carousel" aria-label="Client testimonials">
+  <div class="slider__track" data-slider-track>
+    {testimonials.map((t, i) => (
+      <figure class="slider__slide" aria-roledescription="slide" aria-label={`${i + 1} of ${testimonials.length}`}>
+        <SvgIcon name="quote" size={40} class="slider__quote-icon" />
+        <blockquote class="slider__quote"><p>{t.quote}</p></blockquote>
+        <figcaption class="slider__cite"><cite>{t.name}</cite></figcaption>
+        <div class="slider__stars" role="img" aria-label="Rated 5 out of 5">
+          {Array.from({ length: 5 }, () => <SvgIcon name="star" size={32} />)}
+        </div>
+      </figure>
+    ))}
+  </div>
+  <button class="slider__arrow slider__arrow--prev" type="button" data-slider-prev aria-label="Previous testimonial">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z" fill="currentColor"/></svg>
+  </button>
+  <button class="slider__arrow slider__arrow--next" type="button" data-slider-next aria-label="Next testimonial">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z" fill="currentColor"/></svg>
+  </button>
+  <div class="slider__dots" data-slider-dots>
+    {testimonials.map((_, i) => <button type="button" class="slider__dot" aria-label={`Show testimonial ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+  </div>
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+    const track = slider.querySelector<HTMLElement>('[data-slider-track]')!;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const dots = Array.from(slider.querySelectorAll<HTMLButtonElement>('.slider__dot'));
+    let index = 0;
+    let timer: number | undefined;
+
+    const go = (i: number) => {
+      index = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    const sync = () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      dots.forEach((d, n) => (n === index ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    slider.querySelector('[data-slider-prev]')?.addEventListener('click', () => go(index - 1));
+    slider.querySelector('[data-slider-next]')?.addEventListener('click', () => go(index + 1));
+    dots.forEach((d, n) => d.addEventListener('click', () => go(n)));
+
+    const stop = () => window.clearInterval(timer);
+    const start = () => {
+      if (reduce) return;
+      stop();
+      timer = window.setInterval(() => go(index + 1), 8000);
+    };
+    slider.addEventListener('mouseenter', stop);
+    slider.addEventListener('mouseleave', start);
+    slider.addEventListener('focusin', stop);
+    slider.addEventListener('focusout', start);
+    start();
+  });
+</script>
+
+<style>
+  .slider { position: relative; margin-bottom: 45px; padding: 10px 50px 60px; }
+  .slider__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .slider__track::-webkit-scrollbar { display: none; }
+  .slider__slide {
+    flex: 0 0 100%;
+    margin: 0;
+    padding: 0 10px;
+    scroll-snap-align: start;
+    background: var(--white);
+  }
+  .slider__slide :global(.slider__quote-icon) { color: #e8e8e8; }
+  .slider__quote { margin: 0; font-size: 24px; font-style: italic; line-height: 1.4; color: var(--text); }
+  .slider__cite { margin: 15px 0 15px; font-size: 28.8px; line-height: 1.4; }
+  .slider__cite cite { font-style: normal; color: var(--text); }
+  .slider__stars { display: flex; gap: 4px; color: orange; }
+  .slider__arrow {
+    position: absolute;
+    top: calc(50% - 20px);
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .slider__arrow--prev { left: 0; }
+  .slider__arrow--next { right: 0; }
+  .slider__dots { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 8px; }
+  .slider__dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--gold); opacity: 0.4; cursor: pointer; }
+  .slider__dot[aria-current='true'] { opacity: 1; }
+  @media (max-width: 1023px) {
+    .slider__quote { font-size: 21px; }
+    .slider__cite { font-size: 19px; }
+  }
+  @media (max-width: 767px) {
+    .slider { padding-inline: 0; }
+    .slider__quote, .slider__cite { font-size: 1rem; }
+    .slider__arrow { display: none; }
+  }
+</style>

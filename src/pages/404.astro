@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SvgIcon from '../components/ui/SvgIcon.astro';
+---
+<BaseLayout title="Page not found – Comprehensive Tax & Financial Solutions" robots="noindex, follow" solidHeader>
+  <section class="not-found">
+    <div class="container">
+      <h1 class="not-found__title">404</h1>
+      <p class="not-found__text">not found</p>
+      <SvgIcon name="sad-face" size={16} />
+      <p class="not-found__links">
+        <a class="btn btn--dark" href="/">Back to Home</a>
+        <a class="btn btn--gold" href="/contact-us/">Contact Us</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found { padding: 200px 0; }
+  .not-found__title { margin-bottom: 11px; font-size: 128px; line-height: 1; }
+  .not-found__text { margin-bottom: 15px; line-height: 1.4; }
+  .not-found__links { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 30px; }
+  @media (max-width: 767px) {
+    .not-found { padding: 80px 0; }
+    .not-found__title { font-size: 96px; }
+  }
+</style>

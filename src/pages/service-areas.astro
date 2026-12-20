@@ -1,0 +1,61 @@
+---
+/** Hub page linking every location page. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import { locations } from '../data/locations';
+import { business } from '../data/site';
+import { breadcrumbSchema } from '../lib/schema';
+---
+<BaseLayout
+  title="Service Areas – Comprehensive Tax & Financial Solutions"
+  description="From our Carrollton, VA office we serve Smithfield, Suffolk, Newport News, Hampton, Chesapeake, Portsmouth, Norfolk, Virginia Beach and all of Hampton Roads."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Service Areas', path: '/service-areas/' }])]}
+>
+  <PageHeader title="Service Areas" />
+  <section class="areas">
+    <div class="container">
+      <h2 class="areas__title">Serving Hampton Roads from Carrollton, Virginia</h2>
+      <p class="areas__intro">Based in Carrollton Virginia, right in the heart of the 757, we proudly serve our local community while also assisting customers across the state. Visit us at {business.address.street}, {business.address.city}, {business.address.region}, or work with us remotely through secure document sharing and electronic signatures.</p>
+      <ul class="areas__grid">
+        {locations.map((l) => (
+          <li>
+            <a class="area-card" href={`/${l.slug}/`}>
+              <h3 class="area-card__title">{l.name}, VA</h3>
+              <p class="area-card__text">{l.summary}</p>
+              <span class="area-card__more">Tax &amp; financial services in {l.name} →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .areas { padding: 100px 0 var(--section-y); background: var(--cream); }
+  .areas__title { margin-bottom: 30px; }
+  .areas__intro { max-width: 860px; margin-bottom: 40px; line-height: 1.4; }
+  .areas__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .area-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 30px;
+    border: 1px solid var(--ink);
+    background: var(--white);
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.2s ease-in-out;
+  }
+  .area-card:hover { box-shadow: 0 0 30px 0 rgba(152, 124, 58, 0.64); }
+  .area-card__title { margin-bottom: 10px; font-size: 1.4em; font-weight: 600; }
+  .area-card__text { flex-grow: 1; margin-bottom: 15px; line-height: 1.4; }
+  .area-card__more { font-weight: 500; color: var(--ink); border-bottom: 2px solid var(--gold); align-self: flex-start; }
+  @media (max-width: 1023px) {
+    .areas__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767px) {
+    .areas { padding-top: 60px; }
+    .areas__grid { grid-template-columns: 1fr; }
+  }
+</style>

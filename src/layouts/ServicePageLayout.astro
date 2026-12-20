@@ -1,0 +1,28 @@
+---
+/**
+ * Service-style page (Financial Planning ... Independent Taxpayer): page header, the alternating
+ * sections from src/data/servicePages.ts, then the FAQs from src/data/faqs.ts (+ FAQPage schema).
+ */
+import BaseLayout from './BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import ServiceSection from '../components/sections/ServiceSection.astro';
+import Faq from '../components/sections/Faq.astro';
+import { getServicePage } from '../data/servicePages';
+import { serviceFaqs } from '../data/faqs';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+
+interface Props { slug: string }
+const page = getServicePage(Astro.props.slug);
+const path = `/${page.slug}/`;
+const faqs = serviceFaqs[page.slug] ?? [];
+const schema = [
+  breadcrumbSchema([{ name: 'Home', path: '/' }, { name: page.title, path }]),
+  serviceSchema({ name: page.title, serviceType: page.title, description: page.description, path }),
+  ...(faqs.length ? [faqSchema(faqs, path)] : []),
+];
+---
+<BaseLayout title={`${page.title} – Comprehensive Tax & Financial Solutions`} description={page.description} schema={schema}>
+  <PageHeader title={page.title} />
+  {page.sections.map((section, i) => <ServiceSection section={section} cream={i % 2 === 1} first={i === 0} />)}
+  {faqs.length > 0 && <Faq faqs={faqs} title={`${page.title} FAQs`} cream={page.sections.length % 2 === 1} />}
+</BaseLayout>

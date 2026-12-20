@@ -1,0 +1,39 @@
+---
+/** Post card on the /blog/ index: image, title, date, 30-word excerpt and "Read more" (as on the original). */
+import { Image } from 'astro:assets';
+import { formatDate, postPath, wordExcerpt, type Post } from '../../lib/posts';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const href = postPath(post);
+---
+<article class="blog-card">
+  <a class="blog-card__image" href={href} tabindex="-1" aria-hidden="true">
+    <Image src={post.data.image} alt={post.data.title} widths={[400, 720]} sizes="(max-width: 1023px) 100vw, 330px" />
+  </a>
+  <div class="blog-card__body">
+    <h3 class="blog-card__title"><a href={href}>{post.data.title}</a></h3>
+    <p class="blog-card__date"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></p>
+    <p class="blog-card__excerpt">{wordExcerpt(post)}</p>
+    <a class="btn btn--dark" href={href}>Read more<span class="sr-only">: {post.data.title}</span></a>
+  </div>
+</article>
+
+<style>
+  .blog-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    border-radius: 4px;
+    background: var(--white);
+    box-shadow: 2px 4px 20px rgba(0, 0, 0, 0.06);
+  }
+  .blog-card__image :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .blog-card__body { display: flex; flex-direction: column; align-items: flex-start; flex-grow: 1; }
+  .blog-card__title { margin-bottom: 20px; font-size: 20px; line-height: 1.2; }
+  .blog-card__title a { color: inherit; text-decoration: none; }
+  .blog-card__title a:hover { color: var(--gold); }
+  .blog-card__date { margin-bottom: 15px; font-size: 13px; line-height: 1.4; }
+  .blog-card__excerpt { flex-grow: 1; margin-bottom: 20px; font-size: 14px; line-height: 1.4; }
+</style>

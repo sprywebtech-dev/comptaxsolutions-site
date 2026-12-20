@@ -1,0 +1,239 @@
+---
+/**
+ * Header over the hero / page header: transparent with the white logo. After 100px of scrolling it becomes
+ * fixed and dark with the colour logo, sliding in from the top (is-solid, set by src/scripts/site.ts).
+ * Below 1024px the menu collapses into a panel.
+ */
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import logoWhite from '../../assets/images/brand/logo-white.webp';
+import logoColor from '../../assets/images/brand/logo-color.webp';
+import { business, services } from '../../data/site';
+
+interface Props { solid?: boolean }
+const { solid = false } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const servicesActive = services.some((s) => path.startsWith(s.href));
+---
+<header class:list={['site-header', { 'is-solid is-static-solid': solid }]} data-site-header>
+  <div class="site-header__inner">
+    <a class="site-header__logo" href="/" aria-label={`${business.name} home`}>
+      <Image class="site-header__logo-light" src={logoWhite} alt={business.name} width={330} loading="eager" fetchpriority="high" />
+      <Image class="site-header__logo-color" src={logoColor} alt="" width={330} loading="eager" />
+    </a>
+
+    <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+      <span class="sr-only">Menu</span>
+      <span class="site-header__burger" aria-hidden="true"><span></span></span>
+    </button>
+
+    <nav class="site-nav" id="site-menu" aria-label="Main" data-menu>
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="/" aria-current={isActive('/') ? 'page' : undefined}>Home</a></li>
+        <li class="site-nav__dropdown" data-dropdown>
+          <button class:list={['site-nav__link', 'site-nav__parent', { 'is-active': servicesActive }]} type="button" aria-expanded="false" aria-controls="services-menu" data-submenu-toggle>
+            Our Services <Icon name="chevron-down" size={14} class="site-nav__caret" />
+          </button>
+          <div class="site-nav__panel" id="services-menu">
+            <ul class="site-nav__sub">
+              {services.map((s) => (
+                <li><a class="site-nav__sublink" href={s.href} aria-current={isActive(s.href) ? 'page' : undefined}>{s.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </li>
+        <li><a class="site-nav__link" href="/blog/" aria-current={isActive('/blog/') ? 'page' : undefined}>Blog</a></li>
+        <li><a class="site-nav__link" href="/contact-us/" aria-current={isActive('/contact-us/') ? 'page' : undefined}>Contact</a></li>
+        <li><a class="site-nav__link" href={business.telHref}>{business.phoneDisplay}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 100;
+    background: transparent;
+  }
+  .site-header.is-solid {
+    position: fixed;
+    background: var(--ink);
+    animation: header-slide-in 0.3s ease;
+  }
+  /* Always-dark header (no dark band below it): stays in place, no slide-in. */
+  .site-header.is-static-solid { position: sticky; top: 0; animation: none; }
+  @keyframes header-slide-in {
+    from { transform: translateY(-100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header.is-solid { animation: none; }
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: 0 20px;
+  }
+
+  /* Logo: two stacked images in a box that shrinks once the header is solid. */
+  .site-header__logo {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 330px;
+    height: 115px;
+    transition: width 0.3s ease, height 0.3s ease;
+  }
+  .site-header__logo :global(img) { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+  .site-header :global(.site-header__logo-color) { display: none; }
+  .site-header.is-solid .site-header__logo { width: 270px; height: 95px; }
+  .site-header.is-solid :global(.site-header__logo-light) { display: none; }
+  .site-header.is-solid :global(.site-header__logo-color) { display: block; }
+
+  .site-header__toggle { display: none; }
+
+  /* Desktop menu */
+  .site-nav__list { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+  .site-nav__list > li { position: relative; }
+  .site-nav__link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 20px;
+    border: 0;
+    background: none;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .site-nav__link:hover,
+  .site-nav__dropdown:hover .site-nav__parent { color: var(--gold); }
+  .site-nav__parent { cursor: default; }
+  .site-nav__parent :global(.site-nav__caret) { transition: transform 0.2s; }
+
+  .site-nav__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 260px;
+    padding: 8px;
+    background: var(--white);
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  }
+  .site-nav__sub { margin: 0; padding: 0; list-style: none; }
+  .site-nav__sublink {
+    display: block;
+    padding: 8px 15px;
+    border-radius: 4px;
+    font-family: var(--font-accent);
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .site-nav__sublink:hover { color: var(--gold); background: var(--ink); }
+
+  @media (min-width: 1024px) {
+    .site-nav__dropdown:hover .site-nav__panel,
+    .site-nav__dropdown:focus-within .site-nav__panel,
+    .site-nav__dropdown.is-open .site-nav__panel { opacity: 1; visibility: visible; transform: none; }
+    .site-nav__dropdown:hover :global(.site-nav__caret),
+    .site-nav__dropdown.is-open :global(.site-nav__caret) { transform: rotate(180deg); }
+  }
+
+  /* Mobile menu */
+  @media (max-width: 1023px) {
+    .site-header__toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--gold);
+      cursor: pointer;
+    }
+    .site-header__burger,
+    .site-header__burger span,
+    .site-header__burger::before,
+    .site-header__burger::after { display: block; width: 30px; height: 3px; background: currentColor; transition: transform 0.25s, opacity 0.25s; }
+    .site-header__burger { position: relative; background: none; }
+    .site-header__burger::before,
+    .site-header__burger::after { content: ''; position: absolute; left: 0; }
+    .site-header__burger::before { top: -9px; }
+    .site-header__burger::after { top: 9px; }
+    .site-header.is-open .site-header__burger span { opacity: 0; }
+    .site-header.is-open .site-header__burger::before { transform: translateY(9px) rotate(45deg); }
+    .site-header.is-open .site-header__burger::after { transform: translateY(-9px) rotate(-45deg); }
+
+    .site-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: calc(100vh - 100%);
+      overflow-y: auto;
+      background: var(--white);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    .site-header.is-open .site-nav { display: block; }
+    .site-nav__list { flex-direction: column; align-items: stretch; }
+    .site-nav__list > li { border-top: 1px solid var(--line); }
+    .site-nav__list > li:last-child { border-bottom: 1px solid var(--line); }
+    .site-nav__link {
+      width: 100%;
+      justify-content: space-between;
+      padding: 20px;
+      font-family: var(--font-accent);
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .site-nav__link:hover,
+    .site-nav__dropdown:hover .site-nav__parent { color: var(--gold); }
+    .site-nav__panel {
+      position: static;
+      display: none;
+      min-width: 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      box-shadow: none;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .site-nav__dropdown.is-open .site-nav__panel { display: block; }
+    .site-nav__dropdown.is-open :global(.site-nav__caret) { transform: rotate(180deg); }
+    .site-nav__sub li + li { border-top: 1px solid var(--line); }
+    .site-nav__sublink { padding: 16px 20px 16px 35px; border-radius: 0; font-size: 1rem; }
+    .site-nav__sublink:hover { background: none; }
+  }
+
+  @media (max-width: 767px) {
+    .site-header__logo { width: 250px; height: 87px; }
+    .site-header.is-solid .site-header__logo { width: 200px; height: 70px; }
+  }
+  @media (max-width: 479px) {
+    .site-header__logo { width: 200px; height: 65px; }
+    .site-header.is-solid .site-header__logo { width: 180px; height: 60px; }
+  }
+</style>

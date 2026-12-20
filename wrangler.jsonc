@@ -1,0 +1,34 @@
+// wrangler.jsonc — Cloudflare Workers config for comptaxsolutions.com
+// Static pages come from dist/ (npm run build). The Worker in worker/index.js
+// only runs for the paths in assets.run_worker_first (the form handler).
+{
+  "name": "comptaxsolutions",
+  "account_id": "2db90d096d00b8ac873e13f5dce08fdc",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": ["/forms/*"]
+  },
+  "vars": {
+    "FROM_EMAIL": "noreply@comptaxsolutions.com",
+    "FROM_NAME": "Comprehensive Tax & Financial Solutions Website",
+    "SUBJECT": "New Lead - Comprehensive Tax & Financial Solutions",
+    // Cloudflare Turnstile: leave empty until go-live (turns it off). At go-live set "comptaxsolutions.com,www.comptaxsolutions.com"
+    // (the widget's hostnames) together with TURNSTILE_SITEKEY in src/data/site.ts and the TURNSTILE_SECRET secret.
+    "TURNSTILE_HOSTNAMES": ""
+  },
+  // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, TURNSTILE_SECRET
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "comptaxsolutions-leads",
+      "database_id": "{{D1_DATABASE_ID}}",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,53 @@
+---
+/**
+ * FAQ accordion (native <details>). The FAQPage schema is built from the same data in the page
+ * (src/lib/schema.ts faqSchema), so the visible answers and the schema always match.
+ */
+import type { Faq } from '../../lib/schema';
+
+interface Props { faqs: Faq[]; title?: string; cream?: boolean }
+const { faqs, title = 'Frequently Asked Questions', cream = false } = Astro.props;
+---
+<section class:list={['faq', { 'faq--cream': cream }]}>
+  <div class="container">
+    <h2 class="faq__title">{title}</h2>
+    <div class="faq__list">
+      {faqs.map((f) => (
+        <details class="faq__item">
+          <summary class="faq__question">{f.q}</summary>
+          <div class="faq__answer prose" set:html={f.a} />
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { padding: 130px 0 var(--section-y); }
+  .faq--cream { background: var(--cream); }
+  .faq__title { margin-bottom: 40px; }
+  .faq__list { display: flex; flex-direction: column; gap: 12px; max-width: 900px; }
+  .faq__item { border: 2px solid var(--gold); border-radius: var(--radius); background: var(--white); }
+  .faq__question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__question::-webkit-details-marker { display: none; }
+  .faq__question::after { content: '+'; flex: none; font-size: 26px; font-weight: 400; line-height: 1; color: var(--gold); }
+  .faq__item[open] .faq__question::after { content: '−'; }
+  .faq__answer { padding: 0 20px 20px; line-height: 1.4; }
+  .faq__answer :global(a) { color: var(--ink); }
+  @media (max-width: 767px) {
+    .faq { padding-top: 60px; }
+    .faq__question { font-size: 16px; }
+  }
+</style>

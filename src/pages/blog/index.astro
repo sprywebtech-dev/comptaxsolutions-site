@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/sections/PageHeader.astro';
+import BlogListCard from '../../components/cards/BlogListCard.astro';
+import { getPosts } from '../../lib/posts';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = await getPosts();
+---
+<BaseLayout
+  title="Blog – Comprehensive Tax & Financial Solutions"
+  description="Tax tips, small business advice and credit repair guidance from Comprehensive Tax & Financial Solutions in Carrollton, Virginia."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog/' }])]}
+>
+  <PageHeader title="Blog" trail={[]} />
+  <section class="blog">
+    <div class="container">
+      <h2 class="blog__title">Latest Posts</h2>
+      <div class="blog__grid">
+        {posts.map((post) => <BlogListCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog { padding: 60px 0 var(--section-y); }
+  .blog__title { margin-bottom: 30px; }
+  .blog__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 1023px) {
+    .blog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767px) {
+    .blog__grid { grid-template-columns: 1fr; }
+  }
+</style>

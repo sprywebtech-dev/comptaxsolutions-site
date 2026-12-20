@@ -1,0 +1,51 @@
+---
+/** The five service cards (home "Solutions That Work For You" and the location pages). */
+import SvgIcon from '../ui/SvgIcon.astro';
+
+interface Props { headingLevel?: 'h3' | 'h4' }
+const { headingLevel: H = 'h3' } = Astro.props;
+
+const cards = [
+  { icon: 'svc-planning', title: 'Planning', text: 'We work directly with our clientele on efficient financial solutions for long-term security.', href: '/financial-planning/' },
+  { icon: 'svc-tax', title: 'Tax Prep', text: 'Our consultants educate the everyday taxpayer to reduce tax liability and file your tax returns.', href: '/tax-preparation/' },
+  { icon: 'svc-lending', title: 'Lending', text: 'Our experienced lenders provide all clients a successful financial experience.', href: '/lending-solutions/' },
+  { icon: 'svc-management', title: 'Financial Management', text: 'Proactive financial planning that strengthens your cash flow and supports long-term growth.', href: '/financial-management/' },
+  { icon: 'svc-credit', title: 'Credit Repair', text: 'We work directly with the credit bureaus on your behalf to actively rebuild a positive portfolio for you.', href: '/credit-repair/' },
+];
+---
+<div class="service-cards">
+  {cards.map((s) => (
+    <div class="service-card">
+      <SvgIcon name={s.icon} size={70} class="service-card__icon" />
+      <H class="service-card__title">{s.title}</H>
+      <span class="service-card__divider" aria-hidden="true"></span>
+      <p class="service-card__text">{s.text}</p>
+      <a class="btn btn--dark btn--sm" href={s.href}>Learn More<span class="sr-only"> about {s.title}</span></a>
+    </div>
+  ))}
+</div>
+
+<style>
+  .service-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: 100%; }
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 80px 30px;
+    border: 1px solid var(--ink);
+    background: rgba(255, 255, 255, 0.71);
+    text-align: center;
+    transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+  .service-card:hover { background: rgba(255, 255, 255, 0.87); box-shadow: 0 0 30px 0 rgba(152, 124, 58, 0.64); }
+  .service-card :global(.service-card__icon) { margin-bottom: 15px; color: var(--ink); }
+  .service-card__title { margin-bottom: 7px; font-size: 1.4em; font-weight: 600; }
+  .service-card__divider { display: block; width: 50px; margin: 12px 0; border-top: 2px solid var(--gold); }
+  .service-card__text { flex-grow: 1; margin-bottom: 20px; line-height: 1.4; }
+  @media (max-width: 1119px) {
+    .service-cards { grid-template-columns: 1fr; width: 600px; max-width: 100%; }
+  }
+  @media (max-width: 767px) {
+    .service-card :global(.btn) { width: 100%; }
+  }
+</style>

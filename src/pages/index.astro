@@ -1,0 +1,266 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShapeDivider from '../components/ui/ShapeDivider.astro';
+import SvgIcon from '../components/ui/SvgIcon.astro';
+import ServiceCards from '../components/sections/ServiceCards.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import PostCard from '../components/cards/PostCard.astro';
+import { getPosts } from '../lib/posts';
+import heroLogo from '../assets/images/brand/logo-full-hero.webp';
+import compTaxLogo from '../assets/images/brand/comp-tax-logo.webp';
+import whyImage from '../assets/images/home/why-choose-comptax.webp';
+import norfolk from '../assets/images/backgrounds/norfolk-colorized.webp';
+
+const posts = (await getPosts()).slice(0, 3);
+const norfolkBg = await getImage({ src: norfolk, width: 1920, format: 'webp' });
+const logoBg = await getImage({ src: compTaxLogo, width: 582, format: 'webp' });
+
+const reasons = [
+  { icon: 'why-team', title: 'Expert Team', text: 'Our professionals hold advanced certifications and continuously update their knowledge to provide you with the most current financial strategies and tax-saving opportunities.' },
+  { icon: 'why-personal', title: 'Personalized Approach', text: 'We believe in relationships, not transactions. Your assigned advisor takes the time to understand your unique situation and goals, creating customized solutions that align with your vision.' },
+  { icon: 'why-services', title: 'Comprehensive Services', text: 'From basic tax preparation to complex business consulting, we offer a complete range of financial services under one roof, eliminating the need to coordinate multiple advisors.' },
+  { icon: 'why-education', title: 'Client Education', text: "We don't just handle your finances-we empower you to understand them. Clear explanations, educational resources, and proactive communication keep you informed and confident." },
+  { icon: 'why-technology', title: 'Technology Integration', text: 'Our secure digital platforms allow for convenient document sharing, electronic signatures, and real-time access to your financial information, making collaboration efficient and effective.' },
+];
+---
+<BaseLayout
+  title="Comprehensive Tax & Financial Solutions – Empowering Financial Freedom"
+  description="Comprehensive Tax and Financial Solutions offers exceptional tax and financial services to Carrollton, VA, Smithfield, VA, and neighboring areas."
+>
+  <!-- Hero: background video under a dark overlay -->
+  <section class="hero">
+    <video class="hero__video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-hero-video>
+      <source src="/videos/hero.mp4" type="video/mp4" media="(min-width: 768px)" />
+    </video>
+    <div class="container hero__inner">
+      <div class="hero__content" data-reveal>
+        <h1 class="hero__title">Your Path To<br />Financial Confidence</h1>
+        <p class="hero__sub"><span class="hero__mark" data-annotate data-annotate-iterations="2">Starts Here</span></p>
+        <p class="hero__text">Our firm delivers customized strategies across tax preparation, bookkeeping, and lending services. With meticulous attention to detail and forward-thinking counsel, we position clients for sustained prosperity. Every engagement reflects our commitment to precision and proactive wealth management.</p>
+        <div class="hero__actions">
+          <a class="btn btn--gold" href="/contact-us/">Schedule A Consultation</a>
+          <a class="btn btn--ink" href="#cts-solutions">Explore Our Services</a>
+        </div>
+      </div>
+      <div class="hero__logo" data-reveal style="--reveal-delay: 200ms">
+        <Image src={heroLogo} alt="Comptax Solutions Logo" width={440} loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+    <ShapeDivider shape="divider-1" height={62} flipX />
+  </section>
+
+  <!-- Comprehensive Financial Services -->
+  <section class="section section--cream intro">
+    <div class="container intro__inner">
+      <h2 class="intro__title" data-reveal>
+        <span data-annotate data-annotate-iterations="4">Comprehensive</span> Financial Services
+      </h2>
+      <p class="intro__text" data-reveal>Financial decisions deserve careful consideration and trusted guidance. From accurate tax filing to strategic accounting practices and competitive lending solutions, our experienced professionals bring clarity to complex situations. We maintain organized records, identify advantageous opportunities, and help you build a stable financial future with confidence.</p>
+      <a class="btn btn--dark btn--calendar" href="/contact-us/">Schedule Your Free Consultation Today</a>
+    </div>
+  </section>
+
+  <!-- Solutions That Work For You -->
+  <section class="solutions" id="cts-solutions" style={`--solutions-bg: url("${norfolkBg.src}")`}>
+    <ShapeDivider shape="divider-1" position="top" height={60} flipX flipY />
+    <div class="container solutions__inner">
+      <h2 class="solutions__title" data-reveal>Solutions That <span data-annotate data-annotate-color="#F5F0EC">Work</span> For You</h2>
+      <p class="solutions__text" data-reveal>Financial decisions deserve careful consideration and trusted guidance. From accurate tax filing to strategic accounting practices and competitive lending solutions, our experienced professionals bring clarity to complex situations. We maintain organized records, identify advantageous opportunities, and help you build a stable financial future with confidence.</p>
+      <ServiceCards />
+    </div>
+    <ShapeDivider shape="divider-1" height={70} />
+  </section>
+
+  <!-- Who We Are -->
+  <section class="section section--cream about">
+    <div class="container about__inner">
+      <h2 class="about__title" data-reveal>Who <span data-annotate>We Are</span></h2>
+      <p class="about__text about__text--first" data-reveal>We believe that financial clarity leads to better decision-making and greater peace of mind. That's why we take the time to educate our clients, empowering you to take control of your financial future with confidence.</p>
+      <p class="about__text" data-reveal>Our experienced team has been providing expert financial guidance to clients throughout Virginia and beyond. Our team combines deep technical knowledge with a personal approach that prioritizes your specific goals and challenges.</p>
+      <div class="about__split">
+        <div class="about__logo" style={`--logo-bg: url("${logoBg.src}")`} role="img" aria-label="Comprehensive Tax & Financial Solutions logo"></div>
+        <div class="about__panel">
+          <h2 class="about__panel-title">Committed To You</h2>
+          <p class="about__panel-text">Comprehensive Tax &amp; Financial Solutions was founded on a simple principle: financial services should be accessible, understandable, and tailored to each client's unique situation.</p>
+          <a class="btn btn--solid-gold about__panel-btn" href="/contact-us/">Schedule A Free Consultation</a>
+        </div>
+      </div>
+      <a class="btn btn--dark btn--calendar about__cta" href="/contact-us/">Schedule Your Free Consultation Today</a>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section testimonials">
+    <ShapeDivider shape="divider-3" position="top" height={70} flipY />
+    <div class="container testimonials__inner">
+      <h2 class="testimonials__title" data-reveal>Our Clients <span data-annotate>Love Us</span> !</h2>
+      <Testimonials />
+      <a class="btn btn--dark btn--calendar testimonials__cta" href="/contact-us/">Schedule Your Free Consultation Today</a>
+    </div>
+    <ShapeDivider shape="divider-2" height={70} flipX />
+  </section>
+
+  <!-- Why Choose Comptax Solutions? -->
+  <section class="section section--cream why">
+    <div class="container">
+      <h2 class="why__title">Why Choose Comptax Solutions?</h2>
+      <div class="why__columns">
+        <div class="why__list">
+          {reasons.map((r) => (
+            <div class="why__item">
+              <div class="why__head">
+                <SvgIcon name={r.icon} size={40} class="why__icon" />
+                <h3 class="why__item-title"><span data-annotate="underline" data-annotate-duration="800" data-annotate-stroke="3">{r.title}</span></h3>
+              </div>
+              <p>{r.text}</p>
+            </div>
+          ))}
+          <a class="btn btn--dark btn--calendar why__cta" href="/contact-us/">Schedule Your Free Consultation Today</a>
+        </div>
+        <div class="why__aside">
+          <Image class="why__image" src={whyImage} alt="Why choose Comptax Solutions" widths={[480, 960]} sizes="(max-width: 1119px) 40vw, 480px" />
+          <div class="why__quote">
+            <p>"After years of DIY tax filing, I finally sought professional help from Comptax Solutions. The difference was immediate-not just in my refund amount, but in my understanding of financial planning. They've helped me rebuild my credit and create a retirement strategy I'm confident in."<br /><strong>~ Jennifer T., Individual Client</strong></p>
+            <div class="why__stars" role="img" aria-label="Rated 5 out of 5">
+              {Array.from({ length: 5 }, () => <SvgIcon name="star-sm" size={20} />)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Articles -->
+  <section class="section articles">
+    <div class="container">
+      <h2 class="articles__title">Latest Articles</h2>
+      <div class="articles__grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // The background video only plays on screens 768px and wider (the <source> has a media query);
+  // with reduced motion it stays paused.
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  if (video && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.removeAttribute('autoplay');
+    video.pause();
+  }
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero { position: relative; overflow: hidden; background: var(--ink); isolation: isolate; }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); opacity: 0.9; }
+  .hero__video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .hero__inner { display: flex; align-items: center; padding-block: 180px; }
+  .hero__content { display: flex; flex-direction: column; align-items: flex-start; flex: 0 0 60%; min-width: 0; }
+  .hero__title { margin-bottom: 15px; color: var(--white); }
+  .hero__sub { max-width: 605px; margin-bottom: 30px; font-size: 48px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+  .hero__mark { position: relative; }
+  .hero__text { width: 600px; max-width: 100%; margin-bottom: 20px; line-height: 1.4; color: var(--white); }
+  .hero__actions { display: flex; gap: 20px; }
+  .hero__actions .btn { line-height: 1.2; }
+  .hero__logo { display: flex; flex: 0 0 40%; flex-direction: column; justify-content: center; }
+  .hero__logo :global(img) { width: 440px; max-width: 100%; }
+
+  /* ---------- Intro ---------- */
+  .intro { margin-top: -1px; }
+  .intro__inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .intro__title { margin-bottom: 40px; }
+  .intro__text { width: 910px; max-width: 100%; margin-bottom: 30px; line-height: 1.4; }
+
+  /* ---------- Solutions ---------- */
+  .solutions {
+    position: relative;
+    background: var(--gold) var(--solutions-bg) center / cover no-repeat;
+    isolation: isolate;
+  }
+  .solutions::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--gold); opacity: 0.9; }
+  .solutions__inner { display: flex; flex-direction: column; align-items: center; max-width: none; padding-top: 125px; padding-bottom: var(--section-y); text-align: center; }
+  .solutions__title { margin-bottom: 40px; }
+  .solutions__text { width: 860px; max-width: 100%; margin-bottom: 40px; line-height: 1.4; color: var(--ink); }
+  .solutions__inner :global(.service-cards) { margin-bottom: 70px; }
+
+  /* ---------- Who We Are ---------- */
+  .about { margin-top: -1px; padding-top: 120px; }
+  .about__inner { display: flex; flex-direction: column; }
+  .about__title { margin-bottom: 40px; }
+  .about__text { width: 880px; max-width: 100%; margin-bottom: 40px; line-height: 1.4; color: var(--ink); }
+  .about__text--first { margin-bottom: 10px; }
+  .about__split { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 40px; }
+  .about__logo { min-height: 400px; background: var(--gold) var(--logo-bg) center / contain no-repeat; }
+  .about__panel { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 30px; background: var(--ink); }
+  .about__panel-title { margin-bottom: 25px; font-size: 49px; font-weight: 400; line-height: 1; color: var(--gold); }
+  .about__panel-text { margin-bottom: 25px; font-size: 17px; line-height: 1.4; color: var(--text-light); }
+  .about__panel-btn { border-radius: 0; font-size: 1.1em; }
+  .about__cta { align-self: center; }
+
+  /* ---------- Testimonials ---------- */
+  .testimonials { position: relative; }
+  .testimonials__inner { display: flex; flex-direction: column; }
+  .testimonials__title { margin-bottom: 40px; }
+  .testimonials__cta { align-self: center; }
+
+  /* ---------- Why Choose ---------- */
+  .why { padding-top: 120px; }
+  .why__title { margin-bottom: 40px; }
+  .why__columns { display: grid; grid-template-columns: 60fr 40fr; gap: var(--gap); }
+  .why__list { display: flex; flex-direction: column; }
+  .why__item { max-width: 860px; margin-bottom: 40px; line-height: 1.4; }
+  .why__item:last-of-type { margin-bottom: 32px; }
+  .why__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .why__head :global(.why__icon) { color: var(--ink); }
+  .why__cta { align-self: center; }
+  .why__aside { align-self: start; background: var(--ink); }
+  .why__image { width: 100%; }
+  .why__quote { padding: 20px; color: var(--gold); line-height: 1.4; }
+  .why__quote p { margin-bottom: 6px; }
+  .why__stars { display: flex; gap: 4px; color: var(--gold); }
+
+  /* ---------- Latest Articles ---------- */
+  .articles__title { margin-bottom: 40px; }
+  .articles__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1119px) {
+    .hero__content { padding-left: 15px; }
+    .solutions__inner { padding-bottom: 60px; }
+    .about { padding-top: 60px; padding-bottom: 40px; }
+    .testimonials { padding-top: 110px; padding-bottom: 60px; }
+    .why { padding-top: 60px; padding-bottom: 100px; }
+    .why__columns { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 1023px) {
+    .hero__logo { display: none; }
+    .hero__content { flex: 1 1 100%; }
+    .intro { padding-top: 60px; }
+    .about__split { grid-template-columns: 1fr; }
+    .about__logo { min-height: 250px; background-position: center top; }
+    .about__panel-btn { width: 100%; }
+    .why__aside { display: none; }
+    .articles__grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 767px) {
+    .hero__inner { padding-top: 155px; padding-bottom: 66px; }
+    .intro__title, .solutions__title, .about__title, .testimonials__title { margin-bottom: 30px; font-size: 2.2em; }
+    .solutions__inner { padding-top: 30px; padding-bottom: 30px; }
+    .why__item-title { font-size: 1.5em; }
+  }
+  @media (max-width: 479px) {
+    .hero__inner { padding-top: 94px; }
+    .hero__title { font-size: 43px; }
+    .intro { padding-top: 23px; padding-bottom: 30px; }
+    .solutions__inner { padding-top: 91px; }
+    .about__inner { align-items: flex-start; }
+    .about__logo { min-height: 200px; }
+    .about__panel-btn { font-size: 1em; }
+    .testimonials__title { font-size: 1.8em; }
+    .why__title, .articles__title { text-align: center; font-size: 1.8em; }
+    .btn--calendar::after { width: 30px; height: 30px; }
+  }
+</style>

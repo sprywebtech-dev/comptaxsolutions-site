@@ -1,0 +1,61 @@
+---
+/** Inner-page title band: photo background with a dark overlay, the page's <h1> and a "Home » Page" breadcrumb. */
+import { getImage } from 'astro:assets';
+import bg from '../../assets/images/backgrounds/page-header-bg.webp';
+
+interface Props {
+  title: string;
+  /** Breadcrumb trail after "Home"; the last item is the current page (no link). Defaults to [title]; pass [] for no breadcrumb (as on /blog/). */
+  trail?: { name: string; href?: string }[];
+}
+const { title, trail = [{ name: title }] } = Astro.props;
+const bgImage = await getImage({ src: bg, width: 1920, format: 'webp' });
+---
+<section class="page-header" style={`--page-header-bg: url("${bgImage.src}")`}>
+  <div class="container page-header__inner">
+    <h1 class="page-header__title">{title}</h1>
+    {trail.length > 0 && (
+    <nav class="page-header__crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      {trail.map((item, i) => (
+        <>
+          <span class="page-header__sep" aria-hidden="true">»</span>
+          {item.href && i < trail.length - 1 ? <a href={item.href}>{item.name}</a> : <span class="page-header__current" aria-current="page">{item.name}</span>}
+        </>
+      ))}
+    </nav>
+    )}
+  </div>
+</section>
+
+<style>
+  .page-header {
+    position: relative;
+    background: var(--ink) var(--page-header-bg) center / cover no-repeat;
+    isolation: isolate;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink);
+    opacity: 0.7;
+  }
+  .page-header__inner { padding-top: 200px; padding-bottom: 80px; }
+  .page-header__title { margin-bottom: 10px; color: var(--white); }
+  .page-header__crumbs { line-height: 1.4; color: var(--white); }
+  .page-header__crumbs a { color: var(--white); text-decoration: none; }
+  .page-header__crumbs a:hover { text-decoration: underline; }
+  .page-header__sep { margin: 0 8px; color: #999; }
+  .page-header__current { font-weight: 500; color: #c4c4c4; }
+  @media (max-width: 1119px) {
+    .page-header__inner { padding-top: 120px; }
+  }
+  @media (max-width: 1023px) {
+    .page-header__inner { padding-top: 100px; }
+  }
+  @media (max-width: 767px) {
+    .page-header__inner { padding-top: 90px; }
+  }
+</style>

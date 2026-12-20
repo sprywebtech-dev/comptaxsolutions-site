@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import Form from '../components/ui/Form.astro';
+import SvgIcon from '../components/ui/SvgIcon.astro';
+import { business } from '../data/site';
+import { contactForm } from '../data/forms';
+import { breadcrumbSchema } from '../lib/schema';
+
+const a = business.address;
+---
+<BaseLayout
+  title="Contact – Comprehensive Tax & Financial Solutions"
+  description="Contact Comprehensive Tax & Financial Solutions, 13478 Carrollton Blvd, Suite Q1, Carrollton, VA. Call (757) 745-7348 to schedule a consultation."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact-us/' }])]}
+>
+  <PageHeader title="Contact" />
+  <section class="contact">
+    <div class="container">
+      <h2 class="contact__title">Reach Out Today</h2>
+      <p class="contact__intro">Take the first step toward financial clarity and confidence. Contact our team to schedule a consultation and discover how Comptax Solutions can support your financial journey.</p>
+      <div class="contact__columns">
+        <div class="contact__details">
+          <ul class="contact__list">
+            <li><SvgIcon name="map-pin" size={16} /><span>{a.street}, {a.city}, {a.region} {a.postalCode}</span></li>
+            <li><SvgIcon name="phone-alt" size={16} /><a href={business.telHref}>{business.phone}</a></li>
+            <li><SvgIcon name="fax" size={16} /><span>{business.fax} (fax)</span></li>
+            <li><SvgIcon name="envelope" size={16} /><a href={`mailto:${business.email}`}>{business.email}</a></li>
+          </ul>
+          <p class="contact__hours">
+            <b>Hours:</b><br />
+            {business.hours.map((h, i) => (
+              <>{h.label}- ({h.value}){i < business.hours.length - 1 && <br />}</>
+            ))}
+          </p>
+          <iframe
+            class="contact__map"
+            src={business.mapEmbedUrl}
+            title={`Map of ${a.streetShort}, ${a.city}, ${a.region}`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        <div class="contact__form-col">
+          <h3 class="contact__form-title">Lets Get Started Today</h3>
+          <div class="contact__form-box">
+            <p class="contact__form-lead">How can we help?</p>
+            <Form id="contact-form" {...contactForm} submitLabel="Submit" submitClass="btn--solid-gold" compact />
+          </div>
+        </div>
+      </div>
+      <h3 class="contact__areas-title">Service Areas</h3>
+      <p>Based in Carrollton Virginia, right in the heart of the 757, we proudly serve our local community while also assisting customers across the state.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact { padding: 60px 0 var(--section-y); background: var(--cream); }
+  .contact__title { margin-bottom: 40px; }
+  .contact__intro { margin-bottom: 40px; line-height: 1.4; }
+  .contact__columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-bottom: 40px; }
+  .contact__list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+  .contact__list li { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--text); }
+  .contact__list :global(.svg-icon) { color: var(--ink); }
+  .contact__list a { color: inherit; text-decoration: none; }
+  .contact__list a:hover { text-decoration: underline; }
+  .contact__hours { margin-bottom: 20px; line-height: 1.4; }
+  .contact__map { width: 450px; max-width: 100%; height: 209px; border: 0; }
+  .contact__form-title { margin-bottom: 20px; }
+  .contact__form-box { padding: 15px 20px 20px; background: var(--ink); }
+  .contact__form-lead { margin-bottom: 20px; font-size: 1.4em; line-height: 1.4; color: var(--white); }
+  .contact__areas-title { margin-bottom: 15px; }
+  .contact p:last-child { line-height: 1.4; }
+  @media (max-width: 767px) {
+    .contact { padding-top: 35px; }
+    .contact__title, .contact__intro { margin-bottom: 20px; }
+    .contact__columns { grid-template-columns: 1fr; }
+  }
+</style>

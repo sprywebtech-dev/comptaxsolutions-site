@@ -1,0 +1,30 @@
+---
+/**
+ * Angled shape at the top or bottom edge of a section (the original's section dividers).
+ * The parent section needs position: relative. Shapes live in src/assets/icons/divider-*.svg.
+ */
+import SvgIcon from './SvgIcon.astro';
+
+interface Props {
+  shape: 'divider-1' | 'divider-2' | 'divider-3';
+  position?: 'top' | 'bottom';
+  height?: number;
+  flipX?: boolean;
+  flipY?: boolean;
+  color?: string;
+}
+const { shape, position = 'bottom', height = 70, flipX = false, flipY = false, color = 'var(--cream)' } = Astro.props;
+const transform = `scaleY(${flipY ? -1 : 1}) scaleX(${flipX ? -1 : 1})`;
+---
+<div class:list={['shape-divider', `shape-divider--${position}`]} style={`--h: ${height}px; --t: ${transform}; color: ${color}`} aria-hidden="true">
+  <SvgIcon name={shape} size="100%" />
+</div>
+
+<style>
+  .shape-divider { position: absolute; left: 0; right: 0; z-index: 1; height: var(--h); pointer-events: none; line-height: 0; }
+  .shape-divider--top { top: -1px; }
+  .shape-divider--bottom { bottom: -1px; }
+  .shape-divider :global(.svg-icon),
+  .shape-divider :global(svg) { width: 100%; height: 100%; }
+  .shape-divider :global(svg) { transform: var(--t); }
+</style>
